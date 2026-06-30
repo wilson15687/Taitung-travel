@@ -1,0 +1,866 @@
+```html
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>烏薩奇追球去！台東花蓮三天兩夜</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        body { 
+            font-family: 'Noto Sans TC', sans-serif; 
+            background-color: #fffdf0;
+            background-image: radial-gradient(#fde047 2px, transparent 2px);
+            background-size: 24px 24px;
+            padding-bottom: 90px;
+            transition: background-image 0.5s ease;
+        }
+        .bg-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background-color: rgba(255, 253, 240, 0.85);
+            z-index: -1;
+        }
+        .timeline-dot {
+            width: 22px; height: 22px; background-color: #facc15; border-radius: 50%;
+            position: absolute; left: -12px; top: 4px; border: 4px solid #fff;
+            box-shadow: 0 0 0 2px #f97316;
+            z-index: 10;
+        }
+        .chiikawa-badge {
+            background: linear-gradient(135deg, #fbcfe8, #fce7f3);
+            border: 2px solid #f472b6;
+            color: #be185d;
+            box-shadow: 0 4px 6px -1px rgba(244, 114, 182, 0.3);
+            animation: pulse-pink 2s infinite;
+        }
+        .highlight-spot {
+            box-shadow: 0 0 0 6px rgba(236, 72, 153, 0.6) !important;
+            background-color: #fdf2f8 !important;
+            border-radius: 0.5rem;
+            transition: all 0.5s ease;
+        }
+        @keyframes pulse-pink { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.02); } }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-thumb { background-color: #fcd34d; border-radius: 4px; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .auto-transparent { mix-blend-mode: multiply; }
+        .nav-btn.active .icon-bg { border-color: #ea580c; background-color: #fef08a; transform: translateY(-8px) scale(1.1); box-shadow: 0 8px 15px rgba(234, 88, 12, 0.2); }
+        .nav-btn.active .emoji-icon { transform: scale(1.15); }
+        .nav-btn.active span.nav-text { color: #ea580c; font-weight: 900; }
+        .backup-box { background: repeating-linear-gradient(45deg, #fffbeb, #fffbeb 10px, #fef3c7 10px, #fef3c7 20px); border-left: 4px solid #fbbf24; }
+        .pro-tip { background: #f0fdf4; border-left: 4px solid #22c55e; }
+        .tag { display: inline-flex; align-items: center; font-size: 0.75rem; font-weight: 700; padding: 0.25rem 0.5rem; border-radius: 0.375rem; margin-right: 0.35rem; margin-bottom: 0.35rem; white-space: nowrap; }
+        .check-item input:checked + label { text-decoration: line-through; color: #9ca3af; }
+        .check-item input[type="checkbox"] { accent-color: #f97316; width: 1.25rem; height: 1.25rem; }
+    </style>
+</head>
+<body class="text-amber-950 antialiased">
+    <div class="bg-overlay"></div>
+
+    <!-- 浮動提示框 -->
+    <div id="toast" class="fixed top-20 left-1/2 transform -translate-x-1/2 -translate-y-4 px-6 py-3 rounded-full shadow-2xl transition-all duration-300 z-[100] font-bold text-sm opacity-0 pointer-events-none"></div>
+
+    <header class="bg-yellow-400/95 backdrop-blur shadow-sm sticky top-0 z-40 border-b-4 border-orange-400">
+        <div class="max-w-6xl mx-auto px-4 py-3 text-center flex justify-center items-center gap-3">
+            <div class="w-12 h-12 bg-white rounded-full border-2 border-orange-400 overflow-hidden shadow-sm flex items-center justify-center text-3xl pb-1 relative">
+                <span id="ui-avatar-emoji">🐰</span>
+                <img id="ui-avatar" class="hidden w-full h-full object-cover auto-transparent absolute inset-0 mt-1">
+            </div>
+            <h1 class="font-black text-xl text-orange-900 tracking-wide">吉伊卡哇打卡大冒險 🌟</h1>
+        </div>
+    </header>
+
+    <main class="max-w-6xl mx-auto px-3 md:px-4 py-6 relative z-10">
+
+        <!-- 🐰 點擊換圖設定區 (強勢回歸！) -->
+        <div id="setup-panel" class="bg-gradient-to-b from-orange-50 to-yellow-50 rounded-3xl p-5 border-4 border-orange-300 mb-8 shadow-sm">
+            <h3 class="text-lg md:text-xl font-black text-orange-800 mb-2 text-center">✨ 換上你相簿裡的烏薩奇！ ✨</h3>
+            <p class="text-xs md:text-sm text-orange-700 mb-4 text-center font-bold bg-white/60 p-2 rounded-lg inline-block w-full">點擊下方框框，網頁會自動幫你替換背景與圖示喔！</p>
+            <div class="grid grid-cols-3 md:grid-cols-5 gap-2">
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">背景</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-bg" class="text-lg">🖼️</span><img id="preview-bg" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'bg', 'emoji-bg')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">橫幅</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-banner" class="text-lg">🎌</span><img id="preview-banner" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'banner', 'emoji-banner')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">頭貼</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-avatar" class="text-lg">👦</span><img id="preview-avatar" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'avatar', 'emoji-avatar')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">總覽(鈕)</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-nav1" class="text-lg">📱</span><img id="preview-nav1" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'nav1', 'emoji-nav1')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">行程(鈕)</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-nav2" class="text-lg">🗺️</span><img id="preview-nav2" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'nav2', 'emoji-nav2')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">美食(鈕)</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-nav3" class="text-lg">🍱</span><img id="preview-nav3" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'nav3', 'emoji-nav3')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">準備(鈕)</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-nav4" class="text-lg">🎒</span><img id="preview-nav4" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'nav4', 'emoji-nav4')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">相簿(鈕)</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-nav5" class="text-lg">📸</span><img id="preview-nav5" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'nav5', 'emoji-nav5')"></label>
+                <label class="cursor-pointer flex flex-col items-center bg-white p-1.5 rounded-xl border-2 border-dashed border-orange-300 hover:bg-orange-100 transition"><span class="text-[10px] font-bold text-orange-600 mb-1">記帳(鈕)</span><div class="w-8 h-8 flex items-center justify-center bg-gray-50 rounded-lg overflow-hidden relative"><span id="emoji-nav6" class="text-lg">💰</span><img id="preview-nav6" class="hidden w-full h-full object-cover absolute inset-0"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadImage(event, 'nav6', 'emoji-nav6')"></label>
+            </div>
+            <button onclick="document.getElementById('setup-panel').style.display='none'" class="mt-4 w-full bg-orange-400 text-white font-black py-2.5 rounded-full hover:bg-orange-500 transition shadow-md">設定好了！收起面板 🐰</button>
+        </div>
+
+        <!-- ==================== 區塊 1：行程總覽 ==================== -->
+        <section id="overview" class="section-container animate-fade-in block">
+            <div class="w-full h-48 md:h-64 rounded-3xl mb-6 overflow-hidden border-4 border-yellow-400 shadow-sm relative bg-gradient-to-br from-yellow-200 to-orange-200 flex flex-col items-center justify-center">
+                <div id="ui-banner-emoji" class="text-6xl md:text-8xl mb-2 animate-bounce">🐰⛺🎈</div>
+                <img id="ui-banner" class="hidden w-full h-full object-contain auto-transparent absolute inset-0 z-0">
+                <div class="text-xl md:text-2xl font-black text-orange-800 bg-white/80 px-4 py-2 rounded-xl backdrop-blur relative z-10 shadow-sm">嗚拉！全制霸出發！</div>
+            </div>
+
+            <!-- 天氣與花費小工具 -->
+            <div class="grid grid-cols-2 gap-4 mb-6">
+                <div class="bg-blue-50 border-2 border-blue-200 rounded-2xl p-4 shadow-sm flex flex-col justify-between relative overflow-hidden" onclick="window.fetchRealWeather()">
+                    <div class="absolute right-[-10px] top-2 text-6xl opacity-20 transition-all duration-500" id="weather-bg-icon">⛅</div>
+                    <p class="text-[11px] font-bold text-blue-600 mb-2 relative z-10" id="weather-desc">🌤️ 讀取天氣中...</p>
+                    <div class="space-y-1 relative z-10">
+                        <div class="flex items-center text-sm font-black text-blue-900"><span class="w-5">🌡️</span> <span id="weather-temp">--°C - --°C</span></div>
+                        <div class="flex items-center text-sm font-black text-blue-900"><span class="w-5">☔</span> <span id="weather-pop">降雨機率 --%</span></div>
+                    </div>
+                </div>
+                <div class="bg-green-50 border-2 border-green-200 rounded-2xl p-4 shadow-sm flex items-center justify-between cursor-pointer active:scale-95 transition" onclick="window.showSection('finance')">
+                    <div>
+                        <p class="text-[11px] font-bold text-green-600 mb-1">當前總花費 (點擊記帳)</p>
+                        <p class="text-xl font-black text-green-900" id="overview-total-spent">$0</p>
+                    </div>
+                    <div class="text-4xl animate-bounce">💰</div>
+                </div>
+            </div>
+
+            <div class="bg-white/90 backdrop-blur rounded-3xl shadow-sm p-6 md:p-10 mb-8 border-2 border-yellow-300 relative">
+                <div class="inline-block px-3 py-1 bg-orange-100 text-orange-800 text-sm font-black rounded-full mb-4 shadow-sm border border-orange-200">呀哈！高CP值全制霸行程</div>
+                <h2 class="text-3xl font-black mb-4 text-orange-700 tracking-tight">新竹 ➔ 台東 ➔ 花蓮</h2>
+                <p class="text-amber-800 font-medium leading-relaxed mb-6">完美收集 7 大吉伊卡哇專屬打卡點！我們補齊了所有停車、門票、營業時間資訊，不留任何遺憾！</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                    <div class="bg-yellow-50 rounded-2xl p-4 border-2 border-yellow-200 shadow-sm">
+                        <h4 class="font-black text-orange-800 mb-2 flex items-center"><span class="text-xl mr-2">📅</span> 旅遊資訊</h4>
+                        <ul class="text-sm font-medium text-amber-900 space-y-1.5">
+                            <li><b>日期：</b>2026/7/24 - 7/26</li>
+                            <li><b>交通：</b>自駕 4 人同車 (享高乘載)</li>
+                        </ul>
+                    </div>
+                    <div class="bg-orange-50 rounded-2xl p-4 border-2 border-orange-200 shadow-sm">
+                        <h4 class="font-black text-orange-800 mb-2 flex items-center"><span class="text-xl mr-2">🏨</span> 住宿規劃</h4>
+                        <ul class="text-sm font-medium text-amber-900 space-y-1.5">
+                            <li><b>Day 1：</b>台東市區 囍沐民宿</li>
+                            <li><b>Day 2：</b>花蓮吉安 光域文旅</li>
+                        </ul>
+                    </div>
+                </div>
+                <h3 class="text-xl font-bold mb-4 flex items-center text-orange-800"><span class="text-2xl mr-2">📊</span>每日駕駛疲勞度預測</h3>
+                <div class="w-full bg-white p-4 rounded-2xl border-2 border-yellow-200 shadow-inner mb-2"><canvas id="driveChart"></canvas></div>
+                <p class="text-xs text-amber-700 font-bold text-center">🚗 第一天從新竹長征，請兩位司機務必輪流接力！</p>
+            </div>
+            
+            <!-- 打卡清單進度表 -->
+            <div class="bg-pink-50/90 backdrop-blur rounded-3xl shadow-sm p-6 border-2 border-pink-300 mb-8">
+                <h3 class="text-xl font-black text-pink-700 mb-2 flex items-center"><span class="text-2xl mr-2">🐰</span> 專屬打卡點進度</h3>
+                <p class="text-xs font-bold text-pink-600 mb-4 bg-white/60 p-2 rounded-lg">💡 點擊下方地名可跳轉至行程；到相簿上傳照片後，這裡會自動打 ✅ 喔！</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-3">
+                    <button onclick="window.goToSpot('huoshui')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-huoshui" class="text-pink-500 mr-2 text-lg">⬜</span> 台東活水湖</button>
+                    <button onclick="window.goToSpot('fugang')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-fugang" class="text-pink-500 mr-2 text-lg">⬜</span> 富岡漁港</button>
+                    <button onclick="window.goToSpot('tiehua')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-tiehua" class="text-pink-500 mr-2 text-lg">⬜</span> 鐵花新聚落</button>
+                    <button onclick="window.goToSpot('story')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-story" class="text-pink-500 mr-2 text-lg">⬜</span> 台東故事館</button>
+                    <button onclick="window.goToSpot('station')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-station" class="text-pink-500 mr-2 text-lg">⬜</span> 台東火車站</button>
+                    <button onclick="window.goToSpot('luye')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-luye" class="text-pink-500 mr-2 text-lg">⬜</span> 鹿野高台</button>
+                    <button onclick="window.goToSpot('guanshan')" class="bg-white p-2 rounded-lg border-2 border-pink-200 text-sm font-bold text-gray-700 flex items-center shadow-sm hover:bg-pink-100 transition active:scale-95 text-left"><span id="check-guanshan" class="text-pink-500 mr-2 text-lg">⬜</span> 米國學校</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 區塊 2：每日行程 (超完整資訊版) ==================== -->
+        <section id="daily" class="section-container hidden animate-fade-in">
+            <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm p-4 md:p-8 border-2 border-yellow-300">
+                
+                <!-- Day 1 -->
+                <div class="mb-14">
+                    <h2 class="text-2xl md:text-3xl font-black text-orange-600 mb-8 pb-3 border-b-4 border-yellow-400 flex items-center">
+                        <span class="text-3xl mr-3">🌊</span> DAY 1｜市區狂掃打卡點
+                    </h2>
+                    <div class="relative border-l-4 border-yellow-400 ml-4 md:ml-6">
+                        
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">05:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🚗 嗚拉！新竹滿載出發</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-blue-100 text-blue-800">🚗 走國道 3 號南下</span><span class="tag bg-purple-100 text-purple-800">⏱️ 車程約 3.5 小時</span>
+                            </div>
+                            <div class="pro-tip p-3 rounded-lg text-sm text-green-800 font-medium">💡 <b>司機接力：</b> 建議 A 開到屏東，B 接手開南迴公路。</div>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">10:00 - 10:45</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">☕ 休息點：屏東 潮州燒冷冰</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 圓環旁找車位</span><span class="tag bg-blue-100 text-blue-800">🕒 10:00-22:30</span><span class="tag bg-red-100 text-red-800">💰 冰品約 $55</span>
+                            </div>
+                            <p class="text-amber-800 text-sm md:text-base mb-2">進東港吃午餐前，先來碗知名的「阿倫燒冷冰」醒醒腦！</p>
+                            <a href="https://www.google.com/maps/search/?api=1&query=潮州阿倫燒冷冰" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">11:30 - 13:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 午餐：東港 佳珍海產餐廳</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 華僑市場收費停車</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 冷氣極強</span><span class="tag bg-red-100 text-red-800">💰 人均 $500-800</span>
+                            </div>
+                            <p class="text-amber-800 text-sm md:text-base mb-2"><span class="font-bold text-orange-700">📝 必點：</span>黑鮪魚生魚片、櫻花蝦炒飯、松阪豬。</p>
+                            <div class="backup-box rounded-lg text-sm mb-3 p-2"><span class="font-bold text-amber-900">🔄 備案：東港正宗肉丸</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=東港佳珍海產餐廳" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #3b82f6; box-shadow: 0 0 0 2px #bfdbfe;"></div><div class="text-sm font-black text-blue-600 mb-1">14:15 - 14:40</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🚻 換手休息：大武之心南迴驛</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 超大免費停車場</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 五星級冷氣廁所</span>
+                            </div>
+                            <p class="text-amber-800 text-sm md:text-base mb-2">開南迴公路必停的最強休息站！讓司機放水、看海。</p>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">15:15 - 15:45</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🌊 華源海灣 (天空之鏡)</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 順向白線臨停</span><span class="tag bg-red-100 text-red-800">💰 免費</span></div>
+                            <p class="text-amber-800 text-sm md:text-base mb-2">下車拍「天空之鏡蓄水池」與太平洋海岸。</p>
+                            <a href="https://www.google.com/maps/search/?api=1&query=台東華源海灣" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">16:15 - 17:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🏛️ 台東大學圖書館 (知本校區)</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 校內計次 $30</span><span class="tag bg-red-100 text-red-800">💰 戶外免費</span></div>
+                            <p class="text-amber-800 text-sm md:text-base mb-3">全台最美金字塔綠建築，在草坡上拍網美大合照！</p>
+                            <a href="https://www.google.com/maps/search/?api=1&query=台東大學圖書館知本校區" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- 💖 打卡點 1 -->
+                        <div class="mb-10 relative pl-8" data-spot="huoshui">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">17:20</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 1】台東活水湖</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 森林公園停車場 $30</span></div>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">臺東市華泰路300號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=台東活水湖" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- 💖 打卡點 2 -->
+                        <div class="mb-10 relative pl-8" data-spot="fugang">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">17:40</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 2】富岡漁港候船室</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 漁港臨停</span><span class="tag bg-blue-100 text-blue-800">🕒 08:00-17:00</span></div>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">台東市富岡街301號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=富岡漁港候船室" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">18:20</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 晚餐：老東台米苔目 + 阿鋐炸雞</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 新生地下停車場</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 有冷氣</span><span class="tag bg-red-100 text-red-800">💰 人均 $150-200</span></div>
+                            <div class="flex gap-2 mt-2">
+                                <a href="https://www.google.com/maps/search/?api=1&query=老東台米苔目" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm">📍 米苔目導航</a>
+                                <a href="https://www.google.com/maps/search/?api=1&query=阿鋐炸雞" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm">📍 炸雞導航</a>
+                            </div>
+                        </div>
+                        
+                        <!-- 💖 打卡點 3 & 4 -->
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">19:30</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center" data-spot="tiehua">📍 【打卡 3】鐵花新聚落</h3>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">新生路135巷26號</div>
+                            <br>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center mt-2" data-spot="story">📍 【打卡 4】台東故事館</h3>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">博愛路478號 (營業至21:00)</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=台東鐵花村" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- 💖 打卡點 5 -->
+                        <div class="mb-10 relative pl-8" data-spot="station">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">20:30</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 5】台東火車站</h3>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">台東市岩灣路101巷598號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=台東火車站" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- 🏠 DAY 1 民宿歸位 -->
+                        <div class="mb-0 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #f97316; box-shadow: 0 0 0 2px #fef08a;"></div>
+                            <div class="text-sm font-black text-orange-500 mb-1">21:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🏠 夜宿：台東市區 囍沐民宿</h3>
+                            <a href="https://www.google.com/maps/search/?api=1&query=台東囍沐民宿" target="_blank" class="inline-flex items-center text-sm font-black text-white bg-orange-500 border border-orange-600 px-5 py-2.5 rounded-full hover:bg-orange-600 transition shadow-md mt-2">📍 點我開啟導航前往民宿</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 2 (雙路線表決版) -->
+                <div class="mb-14">
+                    <h2 class="text-2xl md:text-3xl font-black text-orange-600 mb-6 pb-3 border-b-4 border-yellow-400 flex items-center justify-between">
+                        <div class="flex items-center"><span class="text-3xl mr-3">🎈</span> DAY 2｜完美收集最終章</div>
+                    </h2>
+                    
+                    <div class="flex flex-wrap gap-2 mb-8 bg-yellow-100 p-2 rounded-2xl border-2 border-yellow-300">
+                        <button onclick="window.switchDay2('A')" id="btn-day2-A" class="flex-1 min-w-[140px] px-4 py-3 bg-yellow-400 text-orange-900 font-bold rounded-xl shadow-sm transition border-2 border-orange-400 transform scale-100">✨ 方案 A：縱谷吃貨大滿足 (六十石山)</button>
+                        <button onclick="window.switchDay2('B')" id="btn-day2-B" class="flex-1 min-w-[140px] px-4 py-3 bg-white text-amber-700 font-bold rounded-xl hover:bg-yellow-50 transition border-2 border-transparent">🌊 方案 B：跨山拍大片版 (金剛大道)</button>
+                    </div>
+
+                    <!-- 方案 A：六十石山 -->
+                    <div id="day2-A" class="relative border-l-4 border-yellow-400 ml-4 md:ml-6 animate-fade-in">
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">04:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🚗 嗚拉！起床出發</h3>
+                        </div>
+                        
+                        <!-- 💖 打卡點 6 (A) -->
+                        <div class="mb-10 relative pl-8" data-spot="luye">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">05:00 - 07:00</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 6】鹿野高台熱氣球</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 假日收費 $200</span><span class="tag bg-blue-100 text-blue-800">🕒 05:30-07:00</span><span class="tag bg-red-100 text-red-800">💰 免門票</span>
+                            </div>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">鹿野鄉永安村高台路46號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=鹿野高台" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #10b981; box-shadow: 0 0 0 2px #d1fae5;"></div><div class="text-sm font-black text-green-600 mb-1">08:00 - 09:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🐄 暢遊 初鹿牧場</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 停車 $50</span><span class="tag bg-blue-100 text-blue-800">🕒 08:00-17:00</span><span class="tag bg-red-100 text-red-800">💰 門票 $200</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 有冷氣區</span>
+                            </div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=初鹿牧場" target="_blank" class="inline-flex items-center text-sm font-bold text-green-700 bg-green-100 px-4 py-1.5 rounded-full hover:bg-green-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- 💖 打卡點 7 (A) -->
+                        <div class="mb-10 relative pl-8" data-spot="guanshan">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">10:00 - 10:20</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 7】米國學校 (稻田彩繪)</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 免費停車場</span><span class="tag bg-red-100 text-red-800">💰 免費參觀</span></div>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">關山鎮昌林路24-1號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=關山米國學校" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- ⛰️ 六十石山 -->
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #8b5cf6; box-shadow: 0 0 0 2px #ede9fe;"></div><div class="text-sm font-black text-purple-600 mb-1">11:00 - 12:40</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">⛰️ 俯瞰縱谷！六十石山</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 忘憂亭停車場</span><span class="tag bg-red-100 text-red-800">💰 免費</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=六十石山忘憂亭" target="_blank" class="inline-flex items-center text-sm font-bold text-purple-700 bg-purple-100 px-4 py-1.5 rounded-full hover:bg-purple-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">13:10 - 14:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 午餐：玉里麵 (阿蓮/新興街)</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 鎮上白線臨停</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 有冷氣</span><span class="tag bg-red-100 text-red-800">💰 人均 $100</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=阿蓮玉里麵" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #f43f5e; box-shadow: 0 0 0 2px #ffe4e6;"></div><div class="text-sm font-black text-rose-500 mb-1">14:40 - 15:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍦 光復糖廠吃冰</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 免費大停車場</span><span class="tag bg-blue-100 text-blue-800">🕒 08:00-20:00</span><span class="tag bg-red-100 text-red-800">💰 冰品約 $50</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=花蓮光復糖廠" target="_blank" class="inline-flex items-center text-sm font-bold text-rose-700 bg-rose-100 px-4 py-1.5 rounded-full hover:bg-rose-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #3b82f6; box-shadow: 0 0 0 2px #bfdbfe;"></div>
+                            <div class="text-sm font-black text-blue-600 mb-1">16:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🛌 抵達民宿 Check-in 睡午覺！</h3>
+                            <a href="https://www.google.com/maps/search/?api=1&query=花蓮光域文旅" target="_blank" class="inline-flex items-center text-sm font-bold text-blue-700 bg-blue-100 px-4 py-1.5 rounded-full hover:bg-blue-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">18:30 (睡醒後)</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 晚餐：壽豐小吃－慶豐店</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 餐廳後方停車場</span><span class="tag bg-blue-100 text-blue-800">🕒 17:00-20:00</span><span class="tag bg-red-100 text-red-800">💰 人均 $300</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=壽豐小吃慶豐店" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+                    </div>
+
+                    <!-- 方案 B：金剛大道 -->
+                    <div id="day2-B" class="relative border-l-4 border-cyan-400 ml-4 md:ml-6 hidden animate-fade-in">
+                        
+                        <!-- 💖 打卡點 6 (B) -->
+                        <div class="mb-10 relative pl-8" data-spot="luye">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">05:00 - 07:00</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 6】鹿野高台熱氣球</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 假日收費 $200</span><span class="tag bg-blue-100 text-blue-800">🕒 05:30-07:00</span>
+                            </div>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">鹿野鄉永安村高台路46號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=鹿野高台" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+                        
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #10b981; box-shadow: 0 0 0 2px #d1fae5;"></div><div class="text-sm font-black text-green-600 mb-1">08:00 - 09:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🐄 暢遊 初鹿牧場！</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-red-100 text-red-800">💰 門票 $200</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=初鹿牧場" target="_blank" class="inline-flex items-center text-sm font-bold text-green-700 bg-green-100 px-4 py-1.5 rounded-full hover:bg-green-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <!-- 💖 打卡點 7 (B) -->
+                        <div class="mb-10 relative pl-8" data-spot="guanshan">
+                            <div class="timeline-dot" style="background-color: #ec4899; box-shadow: 0 0 0 2px #fbcfe8;"></div><div class="text-sm font-black text-pink-600 mb-1">10:00 - 10:20</div>
+                            <h3 class="text-xl font-bold text-pink-700 mb-2 flex items-center">📍 【打卡 7】米國學校 (稻田彩繪)</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-blue-100 text-blue-800">🕒 08:00-17:00</span></div>
+                            <div class="chiikawa-badge inline-block px-3 py-1 rounded-full text-xs font-bold mb-2">關山鎮昌林路24-1號</div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=關山米國學校" target="_blank" class="inline-flex items-center text-sm font-bold text-pink-700 bg-pink-100 px-4 py-1.5 rounded-full hover:bg-pink-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #06b6d4; box-shadow: 0 0 0 2px #cffafe;"></div><div class="text-sm font-black text-cyan-600 mb-1">11:00 - 12:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 午餐：玉里麵 (阿蓮/新興街)</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-cyan-100 text-cyan-800">❄️ 有冷氣</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=阿蓮玉里麵" target="_blank" class="inline-flex items-center text-sm font-bold text-cyan-700 bg-cyan-100 px-4 py-1.5 rounded-full hover:bg-cyan-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #ef4444; box-shadow: 0 0 0 2px #fee2e2;"></div><div class="text-sm font-black text-red-500 mb-1">12:00 - 12:40</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🤢 挑戰玉長公路 (山線切海線)</h3>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #0ea5e9; box-shadow: 0 0 0 2px #e0f2fe;"></div><div class="text-sm font-black text-blue-500 mb-1">12:40 - 13:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🌊 抵達！長濱 金剛大道</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 路邊臨停</span><span class="tag bg-red-100 text-red-800">💰 免費</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=金剛大道" target="_blank" class="inline-flex items-center text-sm font-bold text-blue-700 bg-blue-100 px-4 py-1.5 rounded-full hover:bg-blue-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #0ea5e9; box-shadow: 0 0 0 2px #e0f2fe;"></div><div class="text-sm font-black text-blue-500 mb-1">13:30 - 15:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🚗 絕美海岸公路 (台11線)</h3>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #3b82f6; box-shadow: 0 0 0 2px #bfdbfe;"></div>
+                            <div class="text-sm font-black text-blue-600 mb-1">16:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🛌 抵達民宿 Check-in 睡午覺！</h3>
+                            <a href="https://www.google.com/maps/search/?api=1&query=花蓮光域文旅" target="_blank" class="inline-flex items-center text-sm font-bold text-blue-700 bg-blue-100 px-4 py-1.5 rounded-full hover:bg-blue-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-0 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #06b6d4; box-shadow: 0 0 0 2px #cffafe;"></div><div class="text-sm font-black text-cyan-600 mb-1">18:30 (睡醒後)</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 晚餐：壽豐小吃－慶豐店</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-blue-100 text-blue-800">🕒 17:00-20:00</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=壽豐小吃慶豐店" target="_blank" class="inline-flex items-center text-sm font-bold text-cyan-700 bg-cyan-100 px-4 py-1.5 rounded-full hover:bg-cyan-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Day 3 -->
+                <div>
+                    <h2 class="text-2xl md:text-3xl font-black text-orange-600 mb-8 pb-3 border-b-4 border-yellow-400 flex items-center">
+                        <span class="text-3xl mr-3">🌲</span> DAY 3｜海陸雙拼，滿載回家！
+                    </h2>
+                    <div class="relative border-l-4 border-yellow-400 ml-4 md:ml-6">
+                        
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">09:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍳 早餐：菇菇早午餐</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 店外白線好停車</span><span class="tag bg-blue-100 text-blue-800">🕒 08:30-14:30</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 冷氣極強</span><span class="tag bg-red-100 text-red-800">💰 人均 $200-300</span>
+                            </div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=花蓮菇菇早午餐" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">10:00</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🛍️ 花蓮市區買麻糬</h3>
+                            <div class="mb-2 flex flex-wrap gap-1"><span class="tag bg-green-100 text-green-800">🅿️ 店門口臨停</span><span class="tag bg-blue-100 text-blue-800">🕒 08:00-21:00</span></div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=花蓮曾記麻糬" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">10:40</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🐟 七星柴魚博物館</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 免費停車場</span><span class="tag bg-blue-100 text-blue-800">🕒 08:30-17:30</span><span class="tag bg-red-100 text-red-800">💰 免門票</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 有冷氣</span>
+                            </div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=七星柴魚博物館" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-10 relative pl-8">
+                            <div class="timeline-dot"></div><div class="text-sm font-black text-orange-500 mb-1">11:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🍽️ 午餐：新城 佳興冰果室</h3>
+                            <div class="mb-2 flex flex-wrap gap-1">
+                                <span class="tag bg-green-100 text-green-800">🅿️ 附近白線臨停</span><span class="tag bg-blue-100 text-blue-800">🕒 08:00-16:00 (週三休)</span><span class="tag bg-cyan-100 text-cyan-800">❄️ 有冷氣</span><span class="tag bg-red-100 text-red-800">💰 人均 $150</span>
+                            </div>
+                            <a href="https://www.google.com/maps/search/?api=1&query=新城佳興冰果室" target="_blank" class="inline-flex items-center text-sm font-bold text-orange-700 bg-orange-100 px-4 py-1.5 rounded-full hover:bg-orange-200 transition shadow-sm mt-1">📍 Google Maps 導航</a>
+                        </div>
+
+                        <div class="mb-0 relative pl-8">
+                            <div class="timeline-dot" style="background-color: #f97316; box-shadow: 0 0 0 2px #fef08a;"></div><div class="text-sm font-black text-orange-500 mb-1">12:30</div>
+                            <h3 class="text-xl font-bold text-amber-900 mb-2">🚗 啟程北上，賦歸新竹</h3>
+                            <div><span class="tag bg-orange-500 text-white shadow-sm">👑 高乘載優勢</span></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== 區塊 3：美食地圖 ==================== -->
+        <section id="food" class="section-container hidden animate-fade-in">
+            <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm p-6 md:p-10 border-2 border-yellow-300 mb-8">
+                <h2 class="text-2xl font-black text-orange-600 mb-6 flex items-center"><span class="text-3xl mr-3">🌭</span> 烏薩奇的必吃清單！</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="food-grid">
+                    <div class="food-card bg-yellow-50 rounded-2xl border-2 border-yellow-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-5 flex-1"><h3 class="text-xl font-bold text-amber-900 mb-2">佳珍海產餐廳</h3><p class="text-sm text-orange-700 font-bold mb-3">📝 必點：黑鮪魚、櫻花蝦炒飯、松阪豬</p></div>
+                        <div class="p-3 border-t border-yellow-200 bg-yellow-100/50"><a href="https://www.google.com/maps/search/?api=1&query=東港佳珍海產餐廳" target="_blank" class="block text-center text-sm font-bold text-orange-700 hover:text-orange-900 transition">📍 Google Maps 導航 ➔</a></div>
+                    </div>
+                    <div class="food-card bg-yellow-50 rounded-2xl border-2 border-yellow-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-5 flex-1"><h3 class="text-xl font-bold text-amber-900 mb-2">潮州 阿倫燒冷冰</h3><p class="text-sm text-orange-700 font-bold mb-3">📝 必吃：綜合燒冷冰</p></div>
+                        <div class="p-3 border-t border-yellow-200 bg-yellow-100/50"><a href="https://www.google.com/maps/search/?api=1&query=潮州阿倫燒冷冰" target="_blank" class="block text-center text-sm font-bold text-orange-700 hover:text-orange-900 transition">📍 Google Maps 導航 ➔</a></div>
+                    </div>
+                    <div class="food-card bg-yellow-50 rounded-2xl border-2 border-yellow-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-5 flex-1"><h3 class="text-xl font-bold text-amber-900 mb-2">初鹿牧場鮮奶冰</h3><p class="text-sm text-orange-700 font-bold mb-3">📝 必吃：生乳冰淇淋、鮮奶饅頭</p></div>
+                        <div class="p-3 border-t border-yellow-200 bg-yellow-100/50"><a href="https://www.google.com/maps/search/?api=1&query=初鹿牧場" target="_blank" class="block text-center text-sm font-bold text-orange-700 hover:text-orange-900 transition">📍 Google Maps 導航 ➔</a></div>
+                    </div>
+                    <div class="food-card bg-yellow-50 rounded-2xl border-2 border-yellow-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-5 flex-1"><h3 class="text-xl font-bold text-amber-900 mb-2">老東台米苔目</h3><p class="text-sm text-orange-700 font-bold mb-3">📝 必點：米苔目、切盤滷味</p></div>
+                        <div class="p-3 border-t border-yellow-200 bg-yellow-100/50"><a href="https://www.google.com/maps/search/?api=1&query=老東台米苔目" target="_blank" class="block text-center text-sm font-bold text-orange-700 hover:text-orange-900 transition">📍 Google Maps 導航 ➔</a></div>
+                    </div>
+                    <div class="food-card bg-yellow-50 rounded-2xl border-2 border-yellow-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-5 flex-1"><h3 class="text-xl font-bold text-amber-900 mb-2">光復糖廠冰淇淋</h3><p class="text-sm text-orange-700 font-bold mb-3">📝 必吃：洛神花冰淇淋、月明冰</p></div>
+                        <div class="p-3 border-t border-yellow-200 bg-yellow-100/50"><a href="https://www.google.com/maps/search/?api=1&query=花蓮光復糖廠" target="_blank" class="block text-center text-sm font-bold text-orange-700 hover:text-orange-900 transition">📍 Google Maps 導航 ➔</a></div>
+                    </div>
+                    <div class="food-card bg-yellow-50 rounded-2xl border-2 border-yellow-200 overflow-hidden shadow-sm flex flex-col">
+                        <div class="p-5 flex-1"><h3 class="text-xl font-bold text-amber-900 mb-2">壽豐小吃 (慶豐店)</h3><p class="text-sm text-orange-700 font-bold mb-3">📝 必點：無骨鵝肉、生炒花枝</p></div>
+                        <div class="p-3 border-t border-yellow-200 bg-yellow-100/50"><a href="https://www.google.com/maps/search/?api=1&query=壽豐小吃慶豐店" target="_blank" class="block text-center text-sm font-bold text-orange-700 hover:text-orange-900 transition">📍 Google Maps 導航 ➔</a></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 區塊 4：行前準備 ==================== -->
+        <section id="prep" class="section-container hidden animate-fade-in">
+            <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm p-6 md:p-10 border-2 border-yellow-300">
+                <h2 class="text-2xl md:text-3xl font-black text-orange-600 mb-4 flex items-center"><span class="text-3xl mr-3">🎒</span> 裝備檢查！嗚拉！</h2>
+                <div class="w-full bg-gray-200 rounded-full h-3 mb-8 overflow-hidden border border-gray-300"><div id="checklist-bar" class="bg-green-500 h-3 rounded-full transition-all duration-500" style="width: 0%"></div></div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div class="bg-yellow-100/70 p-6 rounded-2xl border-2 border-yellow-300 shadow-sm">
+                        <h3 class="text-xl font-bold text-orange-700 mb-4 flex items-center"><span class="text-2xl mr-2">☀️</span> 防曬與打卡必備</h3>
+                        <div class="space-y-3 text-amber-900 font-medium">
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk1" class="prep-check mr-3"><label for="chk1" class="cursor-pointer">最高係數防曬乳 (臉+身體)</label></div>
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk2" class="prep-check mr-3"><label for="chk2" class="cursor-pointer">太陽眼鏡、遮陽帽</label></div>
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk3" class="prep-check mr-3"><label for="chk3" class="cursor-pointer">吉伊卡哇玩偶 (7個打卡點必備！)</label></div>
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk4" class="prep-check mr-3"><label for="chk4" class="cursor-pointer">純白或透明陽傘</label></div>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50/80 p-6 rounded-2xl border-2 border-blue-200 shadow-sm">
+                        <h3 class="text-xl font-bold text-blue-700 mb-4 flex items-center"><span class="text-2xl mr-2">🚘</span> 車內與實用道具</h3>
+                        <div class="space-y-3 text-blue-900 font-medium">
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk5" class="prep-check mr-3"><label for="chk5" class="cursor-pointer">暈車藥 (走玉長公路必備)</label></div>
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk6" class="prep-check mr-3"><label for="chk6" class="cursor-pointer">行動電源與車充線</label></div>
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk7" class="prep-check mr-3"><label for="chk7" class="cursor-pointer">前檔車用遮陽板</label></div>
+                            <div class="check-item flex items-center"><input type="checkbox" id="chk8" class="prep-check mr-3"><label for="chk8" class="cursor-pointer"><b>大容量保冷袋</b> (裝麻糬與檸檬汁！)</label></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== 區塊 5：吉伊卡哇相簿牆 ==================== -->
+        <section id="gallery" class="section-container hidden animate-fade-in">
+            <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm p-6 md:p-10 border-2 border-pink-300">
+                <h2 class="text-2xl md:text-3xl font-black text-pink-600 mb-2 flex items-center"><span class="text-3xl mr-3">📸</span> 粉絲專屬相簿牆</h2>
+                <p class="text-pink-800 text-sm font-medium mb-8">將妳們在打卡點拍的照片上傳到這裡！上傳後，首頁的清單就會自動打上 ✅ 喔！</p>
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-4" id="gallery-grid"></div>
+            </div>
+        </section>
+
+        <!-- ==================== 區塊 6：情侶記帳功能 ==================== -->
+        <section id="finance" class="section-container hidden animate-fade-in">
+            <div class="bg-white/95 backdrop-blur rounded-3xl shadow-sm p-5 md:p-8 border-2 border-yellow-300">
+                <div class="flex justify-between items-center mb-2"><h2 class="text-2xl md:text-3xl font-black text-orange-600 flex items-center"><span class="text-3xl mr-2">💰</span> 總管分帳神器</h2></div>
+                <div class="bg-yellow-50 p-4 rounded-2xl border-2 border-yellow-300 mb-6 mt-4 shadow-sm">
+                    <h3 class="font-bold text-amber-900 mb-3 text-sm">💸 新增一筆花費</h3>
+                    <div class="flex flex-col md:flex-row gap-3">
+                        <input type="text" id="exp-name" placeholder="項目" class="flex-1 px-3 py-2 rounded-xl border-2 border-yellow-200 focus:outline-none focus:border-orange-400 bg-white">
+                        <input type="number" id="exp-amount" placeholder="金額 ($)" class="w-full md:w-32 px-3 py-2 rounded-xl border-2 border-yellow-200 focus:outline-none focus:border-orange-400 bg-white">
+                        <select id="exp-payer" class="w-full md:w-40 px-3 py-2 rounded-xl border-2 border-yellow-200 focus:outline-none focus:border-orange-400 bg-white font-medium text-amber-900"><option value="雞蛋糕🥚">雞蛋糕🥚</option><option value="綠豆糕🥮">綠豆糕🥮</option></select>
+                        <button onclick="window.addExpense()" class="bg-orange-500 text-white font-black px-5 py-2 rounded-xl hover:bg-orange-600 shadow-md">加入消費</button>
+                    </div>
+                </div>
+                <div class="bg-green-50 p-4 md:p-6 rounded-2xl border-2 border-green-300 mb-6 shadow-sm relative overflow-hidden">
+                    <h3 class="font-black text-green-800 mb-4 text-xl text-center flex items-center justify-center"><span class="mr-2">🧾</span> 最終結算保證</h3>
+                    <div id="settlement-results" class="bg-white p-5 rounded-xl border border-green-200 text-center font-bold text-amber-900 text-lg shadow-sm"></div>
+                    <button id="copy-btn" onclick="window.copyToClipboard()" class="w-full mt-4 bg-indigo-600 text-white font-bold py-3 rounded-xl hover:bg-indigo-700 shadow-md transition transform active:scale-95">📋 一鍵複製明細至 LINE</button>
+                </div>
+                <div class="mb-6">
+                    <div class="flex justify-between items-end mb-3"><h3 class="font-bold text-amber-900">📝 花費明細清單</h3><button onclick="window.clearAllExpenses()" class="text-xs text-red-500 font-bold hover:underline bg-red-50 px-2 py-1 rounded border border-red-200">清空所有紀錄</button></div>
+                    <div class="overflow-hidden rounded-xl border-2 border-yellow-200 bg-white shadow-sm">
+                        <table class="w-full text-left text-sm"><thead class="bg-yellow-100 text-amber-900"><tr><th class="p-3">項目</th><th class="p-3">哪家先墊</th><th class="p-3 text-right">總金額</th><th class="p-3 text-center">刪除</th></tr></thead><tbody id="expense-list" class="divide-y divide-yellow-100 text-amber-800"></tbody></table>
+                    </div>
+                </div>
+                <div class="bg-blue-50 border-2 border-blue-200 p-4 rounded-xl shadow-sm">
+                    <h3 class="font-bold text-blue-900 mb-2 text-sm flex items-center"><span class="mr-2">🛡️</span> 資料安全備份區</h3>
+                    <div class="flex gap-2 mt-3">
+                        <button onclick="window.exportBackup()" class="flex-1 bg-blue-500 text-white text-sm font-bold py-2 rounded-lg hover:bg-blue-600 shadow-sm">💾 下載備份</button>
+                        <label class="flex-1 bg-white border border-blue-300 text-blue-600 text-sm font-bold py-2 rounded-lg hover:bg-blue-50 cursor-pointer text-center shadow-sm">📂 匯入備份<input type="file" class="hidden" accept=".json" onchange="window.importBackup(event)"></label>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 底部固定導覽列 (共 6 個按鈕) -->
+    <nav class="fixed bottom-0 left-0 right-0 bg-white/95 backdrop-blur border-t-2 border-yellow-300 shadow-[0_-10px_20px_-5px_rgba(0,0,0,0.1)] z-50 rounded-t-3xl md:rounded-none">
+        <div class="max-w-6xl mx-auto flex justify-between items-center h-16 md:h-20 px-2 pb-safe overflow-x-auto gap-1">
+            <button onclick="window.showSection('overview')" class="nav-btn active flex-1 min-w-[50px] flex flex-col items-center justify-center group cursor-pointer relative">
+                <div class="icon-bg w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full border-2 border-transparent bg-yellow-50 transition-all duration-300"><span id="ui-nav1-emoji" class="emoji-icon text-lg md:text-2xl">📱</span><img id="ui-nav1" class="hidden w-full h-full object-cover auto-transparent absolute inset-0"></div><span class="nav-text text-[9px] md:text-[11px] mt-1 text-amber-700 font-bold">總覽</span>
+            </button>
+            <button onclick="window.showSection('daily')" class="nav-btn flex-1 min-w-[50px] flex flex-col items-center justify-center group cursor-pointer relative">
+                <div class="icon-bg w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full border-2 border-transparent bg-yellow-50 transition-all duration-300"><span id="ui-nav2-emoji" class="emoji-icon text-lg md:text-2xl">🗺️</span><img id="ui-nav2" class="hidden w-full h-full object-cover auto-transparent absolute inset-0"></div><span class="nav-text text-[9px] md:text-[11px] mt-1 text-amber-700 font-bold">行程</span>
+            </button>
+            <button onclick="window.showSection('food')" class="nav-btn flex-1 min-w-[50px] flex flex-col items-center justify-center group cursor-pointer relative">
+                <div class="icon-bg w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full border-2 border-transparent bg-yellow-50 transition-all duration-300"><span id="ui-nav3-emoji" class="emoji-icon text-lg md:text-2xl">🍱</span><img id="ui-nav3" class="hidden w-full h-full object-cover auto-transparent absolute inset-0"></div><span class="nav-text text-[9px] md:text-[11px] mt-1 text-amber-700 font-bold">美食</span>
+            </button>
+            <button onclick="window.showSection('prep')" class="nav-btn flex-1 min-w-[50px] flex flex-col items-center justify-center group cursor-pointer relative">
+                <div class="icon-bg w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full border-2 border-transparent bg-yellow-50 transition-all duration-300"><span id="ui-nav4-emoji" class="emoji-icon text-lg md:text-2xl">🎒</span><img id="ui-nav4" class="hidden w-full h-full object-cover auto-transparent absolute inset-0"></div><span class="nav-text text-[9px] md:text-[11px] mt-1 text-amber-700 font-bold">準備</span>
+            </button>
+            <button onclick="window.showSection('gallery')" class="nav-btn flex-1 min-w-[50px] flex flex-col items-center justify-center group cursor-pointer relative">
+                <div class="icon-bg w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full border-2 border-transparent bg-pink-50 transition-all duration-300"><span id="ui-nav5-emoji" class="emoji-icon text-lg md:text-2xl">📸</span><img id="ui-nav5" class="hidden w-full h-full object-cover auto-transparent absolute inset-0"></div><span class="nav-text text-[9px] md:text-[11px] mt-1 text-pink-700 font-bold">相簿</span>
+            </button>
+            <button onclick="window.showSection('finance')" class="nav-btn flex-1 min-w-[50px] flex flex-col items-center justify-center group cursor-pointer relative">
+                <div class="icon-bg w-8 h-8 md:w-12 md:h-12 flex items-center justify-center rounded-full border-2 border-transparent bg-yellow-50 transition-all duration-300"><span id="ui-nav6-emoji" class="emoji-icon text-lg md:text-2xl">💰</span><img id="ui-nav6" class="hidden w-full h-full object-cover auto-transparent absolute inset-0"></div><span class="nav-text text-[9px] md:text-[11px] mt-1 text-amber-700 font-bold">記帳</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- JavaScript 邏輯 -->
+    <script>
+        // --- 專屬浮動提示 (取代 alert) ---
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast'); toast.textContent = msg;
+            toast.className = `fixed top-20 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-full shadow-2xl transition-all duration-300 z-[100] font-bold text-sm ${isError ? 'bg-red-500 text-white' : 'bg-green-500 text-white'}`;
+            toast.style.opacity = '1'; toast.style.transform = 'translate(-50%, 0)';
+            setTimeout(() => { toast.style.opacity = '0'; toast.style.transform = 'translate(-50%, -20px)'; }, 3000);
+        }
+
+        // --- 🌤️ 真實即時天氣 API 連動 (免金鑰版) ---
+        window.fetchRealWeather = async function() {
+            try {
+                const res = await fetch('https://api.open-meteo.com/v1/forecast?latitude=22.7583&longitude=121.1444&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FTaipei&forecast_days=1');
+                const data = await res.json();
+                const daily = data.daily;
+                const maxT = Math.round(daily.temperature_2m_max[0]); const minT = Math.round(daily.temperature_2m_min[0]);
+                const pop = daily.precipitation_probability_max[0]; const code = daily.weather_code[0];
+
+                let emoji = '⛅'; let desc = '多雲';
+                if(code === 0) { emoji = '☀️'; desc = '晴朗'; } else if(code <= 3) { emoji = '⛅'; desc = '晴時多雲'; }
+                else if(code <= 48) { emoji = '🌫️'; desc = '起霧'; } else if(code <= 67) { emoji = '🌧️'; desc = '陣雨'; }
+                else if(code <= 82) { emoji = '🌧️'; desc = '大雨'; } else if(code >= 95) { emoji = '⛈️'; desc = '雷雨'; }
+
+                document.getElementById('weather-temp').innerText = `${minT}°C - ${maxT}°C`;
+                document.getElementById('weather-pop').innerText = `降雨機率 ${pop}%`;
+                document.getElementById('weather-desc').innerText = `🌤️ 今日花東：${desc}`;
+                document.getElementById('weather-bg-icon').innerText = emoji;
+            } catch(e) {
+                document.getElementById('weather-desc').innerText = '🌤️ 暫時無法連線天氣';
+            }
+        };
+
+        // --- 導航與介面切換 ---
+        window.showSection = function(sectionId) {
+            document.querySelectorAll('.section-container').forEach(el => el.classList.add('hidden'));
+            document.getElementById(sectionId).classList.remove('hidden'); window.scrollTo(0, 0); 
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
+            const activeBtn = document.querySelector(`.nav-btn[onclick="window.showSection('${sectionId}')"]`); if(activeBtn) activeBtn.classList.add('active');
+        };
+
+        window.switchDay2 = function(plan) {
+            const btnA = document.getElementById('btn-day2-A'); const btnB = document.getElementById('btn-day2-B');
+            const contentA = document.getElementById('day2-A'); const contentB = document.getElementById('day2-B');
+            const chartInstance = Chart.getChart("driveChart");
+            if (plan === 'A') {
+                btnA.className = "flex-1 min-w-[140px] px-4 py-3 bg-yellow-400 text-orange-900 font-bold rounded-xl shadow-sm transition border-2 border-orange-400 transform scale-100";
+                btnB.className = "flex-1 min-w-[140px] px-4 py-3 bg-white text-amber-700 font-bold rounded-xl hover:bg-yellow-50 transition border-2 border-transparent";
+                contentA.classList.remove('hidden'); contentB.classList.add('hidden');
+                if(chartInstance) { chartInstance.data.datasets[0].data = [6.25, 3.5, 5.5]; chartInstance.update(); }
+            } else {
+                btnB.className = "flex-1 min-w-[140px] px-4 py-3 bg-cyan-400 text-cyan-900 font-bold rounded-xl shadow-sm transition border-2 border-cyan-400 transform scale-100";
+                btnA.className = "flex-1 min-w-[140px] px-4 py-3 bg-white text-amber-700 font-bold rounded-xl hover:bg-yellow-50 transition border-2 border-transparent";
+                contentB.classList.remove('hidden'); contentA.classList.add('hidden');
+                if(chartInstance) { chartInstance.data.datasets[0].data = [6.25, 4.5, 5.5]; chartInstance.update(); }
+            }
+        };
+
+        window.goToSpot = function(spotKey) {
+            window.showSection('daily');
+            setTimeout(() => {
+                const elements = document.querySelectorAll(`[data-spot="${spotKey}"]`);
+                for(let el of elements) {
+                    if(el.offsetParent !== null) { 
+                        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                        el.classList.add('highlight-spot');
+                        setTimeout(() => { el.classList.remove('highlight-spot'); }, 2500); break;
+                    }
+                }
+            }, 100);
+        };
+
+        // --- ✅ 行前準備打勾清單邏輯 ---
+        function initChecklist() {
+            const savedChecklist = JSON.parse(localStorage.getItem('usagi_checklist_v4')) || {};
+            document.querySelectorAll('.prep-check').forEach(cb => {
+                if(savedChecklist[cb.id]) cb.checked = true;
+                cb.addEventListener('change', (e) => {
+                    savedChecklist[e.target.id] = e.target.checked;
+                    localStorage.setItem('usagi_checklist_v4', JSON.stringify(savedChecklist)); updateChecklistProgress();
+                });
+            });
+            updateChecklistProgress();
+        }
+        function updateChecklistProgress() {
+            const total = document.querySelectorAll('.prep-check').length; const checked = document.querySelectorAll('.prep-check:checked').length;
+            document.getElementById('checklist-bar').style.width = (checked / total * 100) + '%';
+        }
+
+        // --- 📸 相簿牆邏輯 ---
+        const chiikawaSpots = [
+            { id: 'huoshui', name: '台東活水湖' }, { id: 'fugang', name: '富岡漁港候船室' }, { id: 'tiehua', name: '鐵花新聚落' },
+            { id: 'story', name: '台東故事館' }, { id: 'station', name: '台東火車站' }, { id: 'luye', name: '鹿野高台' }, { id: 'guanshan', name: '米國學校' }
+        ];
+        let galleryData = JSON.parse(localStorage.getItem('usagi_gallery_v6')) || {};
+
+        function initGallery() {
+            const grid = document.getElementById('gallery-grid'); grid.innerHTML = '';
+            chiikawaSpots.forEach(spot => {
+                grid.innerHTML += `<label class="cursor-pointer flex flex-col items-center bg-white p-2 rounded-xl border-2 border-dashed border-pink-300 hover:bg-pink-50 transition shadow-sm relative overflow-hidden h-32 md:h-40"><span class="text-[10px] md:text-xs font-bold text-pink-700 z-10 bg-white/80 px-2 py-0.5 rounded-full mb-1">${spot.name}</span><div class="flex-1 w-full flex items-center justify-center bg-gray-50 rounded-lg relative"><span class="text-2xl text-pink-300" id="icon-gal-${spot.id}">➕</span><img id="img-gal-${spot.id}" class="hidden w-full h-full object-cover absolute inset-0 rounded-lg" src="${galleryData[spot.id] || ''}"></div><input type="file" class="hidden" accept="image/*" onchange="window.uploadGallery(event, '${spot.id}')"></label>`;
+            });
+            renderGallery();
+        }
+        window.uploadGallery = function(event, spotId) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) { galleryData[spotId] = e.target.result; localStorage.setItem('usagi_gallery_v6', JSON.stringify(galleryData)); renderGallery(); showToast('📸 照片上傳成功！'); };
+                reader.readAsDataURL(file);
+            }
+        };
+        function renderGallery() {
+            chiikawaSpots.forEach(spot => {
+                const imgEl = document.getElementById(`img-gal-${spot.id}`); const iconEl = document.getElementById(`icon-gal-${spot.id}`); const checkEl = document.getElementById(`check-${spot.id}`);
+                if(galleryData[spot.id]) {
+                    if(imgEl) { imgEl.src = galleryData[spot.id]; imgEl.classList.remove('hidden'); }
+                    if(iconEl) iconEl.style.display = 'none';
+                    if(checkEl) { checkEl.textContent = '✅'; checkEl.classList.replace('text-pink-500', 'text-green-500'); }
+                } else {
+                    if(imgEl) { imgEl.classList.add('hidden'); }
+                    if(iconEl) iconEl.style.display = 'block';
+                    if(checkEl) { checkEl.textContent = '⬜'; checkEl.classList.replace('text-green-500', 'text-pink-500'); }
+                }
+            });
+        }
+
+        // --- 🐰 換圖設定區 ---
+        window.uploadImage = function(event, targetId, previewEmojiId) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const dataUrl = e.target.result;
+                    const previewImg = document.getElementById('preview-' + targetId);
+                    previewImg.src = dataUrl; previewImg.classList.remove('hidden');
+                    document.getElementById(previewEmojiId).style.display = 'none';
+
+                    if (targetId === 'bg') {
+                        document.body.style.backgroundImage = `url(${dataUrl})`;
+                        document.body.style.backgroundSize = 'cover';
+                        document.body.style.backgroundAttachment = 'fixed';
+                    } else if (targetId === 'banner') {
+                        const el = document.getElementById('ui-banner'); el.src = dataUrl; el.classList.remove('hidden');
+                        document.getElementById('ui-banner-emoji').style.display = 'none';
+                    } else {
+                        const el = document.getElementById('ui-' + targetId); el.src = dataUrl; el.classList.remove('hidden');
+                    }
+                }
+                reader.readAsDataURL(file); 
+            }
+        };
+
+        // --- 💰 總管記帳與匯出匯入邏輯 ---
+        let members = ['雞蛋糕🥚', '綠豆糕🥮'];
+        let expenses = JSON.parse(localStorage.getItem('usagi_expenses_v13')) || [];
+        function initFinance() { renderExpenseList(); renderSettlement(); }
+        function saveFinance() { localStorage.setItem('usagi_expenses_v13', JSON.stringify(expenses)); }
+
+        window.addExpense = function() {
+            const nameInput = document.getElementById('exp-name'); const amountInput = document.getElementById('exp-amount'); const payerSelect = document.getElementById('exp-payer');
+            const name = nameInput.value.trim(); const amount = parseFloat(amountInput.value); const payer = payerSelect.value;
+            if(!name || isNaN(amount) || amount <= 0) return showToast('⚠️ 請輸入完整的項目與金額喔！', true);
+            expenses.push({ id: Date.now().toString(), name, amount, payer, timestamp: Date.now() });
+            saveFinance(); renderExpenseList(); renderSettlement();
+            nameInput.value = ''; amountInput.value = ''; showToast('💰 消費已成功加入帳本！');
+        }
+        window.deleteExpense = function(id) { expenses = expenses.filter(exp => exp.id !== id); saveFinance(); renderExpenseList(); renderSettlement(); showToast('🗑️ 紀錄已刪除'); }
+        window.clearAllExpenses = function() { if(confirm('嗚拉！確定要清空嗎？')) { expenses = []; saveFinance(); renderExpenseList(); renderSettlement(); showToast('⚠️ 帳本已清空', true); } }
+
+        window.copyToClipboard = function() {
+            let summary = "【吉伊卡哇熱氣球大冒險！記帳結算】\n\n📝 消費明細：\n"; let total = 0;
+            if(expenses.length === 0) summary += "(目前還沒有花費紀錄)\n"; else { expenses.forEach(i => { summary += `- ${i.name}: $${i.amount} (墊: ${i.payer})\n`; total += i.amount; }); }
+            let avg = total / members.length; summary += `\n💰 總花費: $${total}\n🎯 平均每家負擔: $${Math.round(avg)}\n\n🧾 最終結算：\n`;
+            let balances = members.map(m => ({ name: m, paid: 0 }));
+            expenses.forEach(exp => { let person = balances.find(b => b.name === exp.payer); if(person) person.paid += exp.amount; });
+            balances.forEach(b => b.balance = b.paid - avg);
+            let debtors = balances.filter(b => b.balance < -0.01).sort((a,b) => a.balance - b.balance); 
+            let creditors = balances.filter(b => b.balance > 0.01).sort((a,b) => b.balance - a.balance); 
+            let settlements = []; let i = 0, j = 0;
+            while(i < debtors.length && j < creditors.length) {
+                let debtor = debtors[i]; let creditor = creditors[j];
+                let amountToPay = Math.min(Math.abs(debtor.balance), creditor.balance);
+                if(Math.round(amountToPay) > 0) settlements.push(`💸 [${debtor.name}] 需轉帳給 [${creditor.name}] $${Math.round(amountToPay)}\n`);
+                debtor.balance += amountToPay; creditor.balance -= amountToPay;
+                if(Math.abs(debtor.balance) < 0.01) i++; if(Math.abs(creditor.balance) < 0.01) j++;
+            }
+            if(settlements.length === 0 && total > 0) summary += "大家都付得剛剛好！\n"; else if (total > 0) summary += settlements.join('');
+            const textArea = document.createElement("textarea"); textArea.value = summary; document.body.appendChild(textArea); textArea.select();
+            try { document.execCommand('copy'); showToast('📋 已成功複製結算明細！快去貼到 LINE'); } catch (err) { showToast('❌ 複製失敗，請手動複製', true); } document.body.removeChild(textArea);
+        };
+
+        window.exportBackup = function() {
+            const data = { expenses: expenses }; const blob = new Blob([JSON.stringify(data)], {type: 'application/json'});
+            const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; 
+            a.download = `usagi_trip_backup_${new Date().toISOString().slice(0,10)}.json`; a.click(); showToast('💾 帳本備份已下載至手機');
+        };
+        window.importBackup = function(event) {
+            const file = event.target.files[0]; if (!file) return; const reader = new FileReader();
+            reader.onload = function(e) {
+                try { const data = JSON.parse(e.target.result); if(data.expenses) { expenses = data.expenses; saveFinance(); renderExpenseList(); renderSettlement(); showToast('✅ 備份資料還原成功！'); } } catch (error) { showToast('❌ 檔案格式錯誤，還原失敗', true); }
+            }; reader.readAsText(file);
+        };
+
+        function renderExpenseList() {
+            const list = document.getElementById('expense-list'); list.innerHTML = '';
+            if(expenses.length === 0) return list.innerHTML = '<tr><td colspan="4" class="p-4 text-center text-amber-600 font-bold">目前無花費</td></tr>';
+            expenses.forEach(exp => { list.innerHTML += `<tr class="border-b hover:bg-yellow-50"><td class="p-2 font-bold">${exp.name}</td><td class="p-2"><span class="bg-orange-100 text-orange-800 px-1 py-0.5 rounded text-xs">${exp.payer}</span></td><td class="p-2 text-right font-black">$${exp.amount}</td><td class="p-2 text-center"><button onclick="window.deleteExpense('${exp.id}')" class="text-red-400 hover:text-red-600 text-lg transition hover:scale-110">🗑️</button></td></tr>`; });
+        }
+        function renderSettlement() {
+            const resultDiv = document.getElementById('settlement-results');
+            if(expenses.length === 0) { document.getElementById('overview-total-spent').textContent = '$0'; return resultDiv.innerHTML = '<div class="text-green-600">互不相欠！✨</div>'; }
+            let balances = members.map(m => ({ name: m, paid: 0 })); let totalSpent = 0;
+            expenses.forEach(exp => { totalSpent += exp.amount; let person = balances.find(b => b.name === exp.payer); if(person) person.paid += exp.amount; });
+            document.getElementById('overview-total-spent').textContent = `$${totalSpent}`; 
+            let avg = totalSpent / members.length; balances.forEach(b => b.balance = b.paid - avg);
+            let debtors = balances.filter(b => b.balance < -0.01).sort((a,b) => a.balance - b.balance); 
+            let creditors = balances.filter(b => b.balance > 0.01).sort((a,b) => b.balance - a.balance); 
+            let settlements = []; let i = 0, j = 0;
+            while(i < debtors.length && j < creditors.length) {
+                let debtor = debtors[i]; let creditor = creditors[j];
+                let amountToPay = Math.min(Math.abs(debtor.balance), creditor.balance);
+                if(Math.round(amountToPay) > 0) settlements.push(`<div class="py-2 flex items-center justify-center bg-green-50 rounded-xl my-1 shadow-sm">💸 <span class="text-red-600 font-black px-1">${debtor.name}</span>給<span class="text-green-700 font-black px-1">${creditor.name}</span><span class="text-orange-600 font-black text-xl ml-2 bg-white px-2 rounded-full border border-orange-200">$${Math.round(amountToPay)}</span></div>`);
+                debtor.balance += amountToPay; creditor.balance -= amountToPay;
+                if(Math.abs(debtor.balance) < 0.01) i++; if(Math.abs(creditor.balance) < 0.01) j++;
+            }
+            if(settlements.length === 0) resultDiv.innerHTML = '<div class="text-green-600">互不相欠！✨</div>';
+            else { resultDiv.innerHTML = settlements.join(''); resultDiv.innerHTML += `<div class="text-xs text-green-800 mt-3 p-2 bg-green-100 rounded-lg text-center font-bold">💡 總花費: $${totalSpent} (每家應負擔 $${Math.round(avg)})</div>`; }
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            initFinance(); initGallery(); initChecklist();
+            window.fetchRealWeather(); // 網頁載入時自動抓取天氣
+            const ctx = document.getElementById('driveChart').getContext('2d');
+            new Chart(ctx, { type: 'bar', data: { labels: ['DAY 1', 'DAY 2', 'DAY 3'], datasets: [{ data: [6.25, 3.5, 5.5], backgroundColor: 'rgba(250, 204, 21, 0.8)', borderRadius: 8 }] }, options: { responsive: true, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true, max: 8 }, x: { grid: { display: false } } } } });
+        });
+    </script>
+</body>
+</html>
+
+
+```
